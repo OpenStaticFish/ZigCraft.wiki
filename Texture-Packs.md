@@ -1,6 +1,6 @@
 # Texture Packs
 
-ZigCraft supports custom texture packs, allowing you to replace the default block textures with your own.
+ZigCraft supports custom texture packs, allowing you to replace the default block textures with your own, including HD texture packs.
 
 ## Quick Start
 
@@ -11,8 +11,17 @@ ZigCraft supports custom texture packs, allowing you to replace the default bloc
 ## Texture Requirements
 
 - **Format:** PNG (32-bit RGBA recommended)
-- **Size:** 16x16 or 32x32 pixels (will be scaled to 16x16 in the atlas)
+- **Size:** Any power-of-two size is supported:
+  - 16x16 (default)
+  - 32x32
+  - 64x64
+  - 128x128
+  - 256x256
+  - 512x512 (HD)
 - **Naming:** Use the exact filenames listed below
+- **Consistency:** All textures in a pack should be the same resolution for best results
+
+> **HD Texture Packs:** ZigCraft automatically detects the resolution from the first loaded texture and scales the atlas accordingly. Higher resolution textures will use more VRAM.
 
 ## Texture Filename Reference
 
@@ -127,6 +136,17 @@ The following blocks receive biome-based color tinting:
 If a texture file is not found in your pack, ZigCraft will:
 1. Try alternative filenames (if any)
 2. Fall back to a solid color based on the block type
+
+### VRAM Usage by Resolution
+
+| Tile Size | Atlas Size | Approximate VRAM |
+|-----------|------------|------------------|
+| 16x16 | 256x256 | ~256 KB |
+| 32x32 | 512x512 | ~1 MB |
+| 64x64 | 1024x1024 | ~4 MB |
+| 128x128 | 2048x2048 | ~16 MB |
+| 256x256 | 4096x4096 | ~64 MB |
+| 512x512 | 8192x8192 | ~256 MB |
 
 ## Example Pack Structure
 
