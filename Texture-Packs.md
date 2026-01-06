@@ -1,6 +1,6 @@
 # Texture Packs
 
-ZigCraft supports custom texture packs, allowing you to replace the default block textures with your own, including HD texture packs.
+ZigCraft supports custom texture packs, allowing you to replace the default block textures with your own, including HD texture packs and PBR (Physically Based Rendering) materials.
 
 ## Quick Start
 
@@ -21,7 +21,53 @@ ZigCraft supports custom texture packs, allowing you to replace the default bloc
 - **Naming:** Use the exact filenames listed below
 - **Consistency:** All textures in a pack should be the same resolution for best results
 
-> **HD Texture Packs:** ZigCraft automatically detects the resolution from the first loaded texture and scales the atlas accordingly. Higher resolution textures will use more VRAM.
+## Folder Structure Options
+
+ZigCraft supports two folder structures:
+
+### Option 1: Flat Structure (Legacy/Simple)
+
+```
+assets/textures/my-pack/
+├── stone.png
+├── dirt.png
+├── grass_top.png
+├── grass_side.png
+└── ...
+```
+
+### Option 2: PBR Subfolder Structure (Advanced)
+
+For PBR texture packs with normal maps, roughness, and displacement:
+
+```
+assets/textures/my-pbr-pack/
+├── stone/
+│   ├── stone.png          # or stone_diff.png (diffuse/albedo)
+│   ├── stone_nor_gl.png   # Normal map (OpenGL format)
+│   ├── stone_rough.png    # Roughness map
+│   └── stone_disp.png     # Displacement map
+├── dirt/
+│   ├── dirt.png
+│   ├── dirt_nor_gl.png
+│   ├── dirt_rough.png
+│   └── dirt_disp.png
+├── grass_top/
+│   ├── grass_top.png
+│   └── ...
+└── ...
+```
+
+## PBR Map Types
+
+| Map Type | Suffix | Description |
+|----------|--------|-------------|
+| Diffuse/Albedo | `_diff.png` or `.png` | Base color of the material |
+| Normal Map | `_nor_gl.png` or `_normal.png` | Surface detail (OpenGL format: Y+ is up) |
+| Roughness | `_rough.png` or `_roughness.png` | How rough/smooth the surface is (white = rough, black = smooth) |
+| Displacement | `_disp.png` or `_height.png` | Height/depth information for parallax effects |
+
+> **Note:** Normal maps should be in OpenGL format (green channel points up). DirectX format normal maps will appear inverted.
 
 ## Texture Filename Reference
 
@@ -139,34 +185,28 @@ If a texture file is not found in your pack, ZigCraft will:
 
 ### VRAM Usage by Resolution
 
-| Tile Size | Atlas Size | Approximate VRAM |
-|-----------|------------|------------------|
-| 16x16 | 256x256 | ~256 KB |
-| 32x32 | 512x512 | ~1 MB |
-| 64x64 | 1024x1024 | ~4 MB |
-| 128x128 | 2048x2048 | ~16 MB |
-| 256x256 | 4096x4096 | ~64 MB |
-| 512x512 | 8192x8192 | ~256 MB |
+| Tile Size | Atlas Size | Approx. VRAM (Diffuse Only) | Approx. VRAM (Full PBR) |
+|-----------|------------|----------------------------|------------------------|
+| 16x16 | 256x256 | ~256 KB | ~1 MB |
+| 32x32 | 512x512 | ~1 MB | ~4 MB |
+| 64x64 | 1024x1024 | ~4 MB | ~16 MB |
+| 128x128 | 2048x2048 | ~16 MB | ~64 MB |
+| 256x256 | 4096x4096 | ~64 MB | ~256 MB |
+| 512x512 | 8192x8192 | ~256 MB | ~1 GB |
 
-## Example Pack Structure
+## PBR Lighting
 
-```
-assets/textures/my-pack/
-├── stone.png
-├── dirt.png
-├── grass_top.png
-├── grass_side.png
-├── sand.png
-├── cobblestone.png
-├── bedrock.png
-├── gravel.png
-├── wood_side.png
-├── wood_top.png
-├── leaves.png
-├── water.png
-├── glass.png
-└── ... (other textures)
-```
+When PBR textures are detected, ZigCraft uses physically-based rendering with:
+- **Cook-Torrance BRDF** for specular reflections
+- **GGX/Trowbridge-Reitz** normal distribution
+- **Schlick-GGX** geometry function
+- **Schlick approximation** for Fresnel
+- **Reinhard tone mapping** and gamma correction
+
+This provides more realistic lighting with:
+- Proper specular highlights based on roughness
+- Surface detail from normal maps
+- Energy conservation
 
 ## Hot Reloading
 
